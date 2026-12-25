@@ -79,7 +79,12 @@ def representative(item_id):
     achievements = db.execute("SELECT * FROM achievements WHERE rep_id = ? "
                               "ORDER BY year IS NULL, year DESC, id DESC", (item_id,)).fetchall()
     media = db.execute("SELECT * FROM media WHERE rep_id = ? ORDER BY id DESC", (item_id,)).fetchall()
+    # Shared links need full addresses. The hosting proxy hides that visitors use HTTPS.
+    scheme = "https" if current_app.config["SESSION_COOKIE_SECURE"] else request.scheme
+    page_url = url_for("public.representative", item_id=item_id, _external=True, _scheme=scheme)
+    photo_url = rep["photo"] and url_for("public.photo", name=rep["photo"], _external=True, _scheme=scheme)
     return render_template("representative.html", rep=rep, achievements=achievements,
+                           page_url=page_url, photo_url=photo_url,
                            images=[m for m in media if m["kind"] == "image"],
                            videos=[m for m in media if m["kind"] != "image"])
 

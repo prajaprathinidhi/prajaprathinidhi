@@ -21,6 +21,7 @@ TELUGU = {
     "Check a grievance": "ఫిర్యాదు స్థితి", "Skip to content": "విషయానికి వెళ్ళండి",
     "Show representatives": "ప్రతినిధులను చూపించు", "Call": "కాల్ చేయండి", "Email": "ఇమెయిల్",
     "Previous": "మునుపటి", "Next": "తదుపరి",
+    "Share": "షేర్ చేయండి", "Copy link": "లింక్ కాపీ చేయండి", "Link copied": "లింక్ కాపీ అయింది",
     # Home
     "Who represents your village?": "మీ గ్రామ ప్రతినిధులు ఎవరు?",
     "Pick your village to see its sarpanch, ward members, MPTC, MPP and ZPTC, and how to reach them.":
