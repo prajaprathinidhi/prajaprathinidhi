@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Check a grievance") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Check a grievance") }}</h1>
+<form class="filters">
+  <label>{{ _("Reference number") }}<input name="ref" value="{{ ref }}" required maxlength="20" autocomplete="off"></label>
+  <button>{{ _("Check status") }}</button>
+</form>
+{% if grievance %}
+<dl class="facts">
+  <dt>{{ _("Reference number") }}</dt><dd class="ref">{{ grievance.ref }}</dd>
+  <dt>{{ _("Status") }}</dt><dd><strong>{{ _(STATUSES[grievance.status]) }}</strong></dd>
+  <dt>{{ _("About") }}</dt><dd>{{ _(grievance.category) }}, {{ grievance.village }}</dd>
+  <dt>{{ _("Sent on") }}</dt><dd>{{ grievance.created_at | nicedate }}</dd>
+  <dt>{{ _("Reply") }}</dt><dd class="prewrap">{{ grievance.response or _("No reply yet.") }}</dd>
+</dl>
+{% elif ref %}
+<p class="message error">{{ _("No grievance has this reference number. Check it and try again.") }}</p>
+{% endif %}
+{% endblock %}

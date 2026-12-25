@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "macros.html" import avatar, cover, tags %}
+{% block title %}{{ rep.name }}{% endblock %}
+{% block content %}
+<article>
+  <header class="profile-head">
+    {{ cover(rep) }}
+    <div class="identity">
+      {{ avatar(rep) }}
+      <div>
+        <h1>{{ rep.name }}</h1>
+        <p class="lead">{{ _(ROLES[rep.role].label) }}{% if rep.ward_no %}, {{ _("Ward") }} {{ rep.ward_no }}{% endif %},
+          {% if rep.village_id %}<a href="{{ url_for('public.village', item_id=rep.village_id) }}">{{ rep.village }}</a>
+          {% else %}<a href="{{ url_for('public.mandal', item_id=rep.mandal_id) }}">{{ rep.segment or rep.mandal }}</a>{% endif %}
+          {{ tags(rep) }}</p>
+      </div>
+      <p class="actions">
+        {% if rep.phone %}<a class="button" href="tel:+91{{ rep.phone }}">{{ _("Call") }} {{ rep.phone[:5] }} {{ rep.phone[5:] }}</a>{% endif %}
+        {% if rep.email %}<a class="button quiet" href="mailto:{{ rep.email }}">{{ _("Email") }}</a>{% endif %}
+      </p>
+    </div>
+  </header>
+
+  <div class="profile-body">
+    <div>
+      <section>
+        <h2>{{ _("Background") }}</h2>
+        {% if rep.bio %}<p class="prewrap prose">{{ rep.bio }}</p>{% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
+      </section>
+      <section>
+        <h2>{{ _("Achievements") }}</h2>
+        {% if achievements %}
+        <ul class="achievements">
+          {% for item in achievements %}
+          <li><span class="year">{{ item.year or "" }}</span>
+            <div><h3>{{ item.title }} {% if item.is_sample %}<span class="tag">{{ _("Sample") }}</span>{% endif %}</h3>
+              {% if item.description %}<p class="prewrap">{{ item.description }}</p>{% endif %}
+              {% if item.link %}<p><a href="{{ item.link }}" target="_blank" rel="noopener nofollow">{{ _("Read more") }}</a></p>{% endif %}</div></li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
+      </section>
+    </div>
+    <aside>
+      <h2>{{ _("Details") }}</h2>
+      <dl class="facts">
+        <dt>{{ _("Represents") }}</dt>
+        <dd>{% if rep.village %}{{ rep.village }}, {% elif rep.segment %}{{ rep.segment }} ({{ _("MPTC segment") }}), {% endif %}{{ rep.mandal }}, {{ rep.district }}</dd>
+        {% if rep.term_start or rep.term_end %}
+        <dt>{{ _("Term") }}</dt><dd>{{ rep.term_start | nicedate or "?" }} – {{ rep.term_end | nicedate or "?" }}</dd>
+        {% endif %}
+        {% for label, value in [("Party", rep.party), ("Education", rep.education), ("Occupation", rep.occupation), ("Office address", rep.office_address), ("Email", rep.email)] if value %}
+        <dt>{{ _(label) }}</dt><dd class="prewrap">{{ value }}</dd>
+        {% endfor %}
+        {% if rep.website %}<dt>{{ _("Website") }}</dt><dd><a href="{{ rep.website }}" target="_blank" rel="noopener nofollow">{{ rep.website }}</a></dd>{% endif %}
+        <dt>{{ _("What this position does") }}</dt><dd>{{ _(ROLES[rep.role].duty) }}</dd>
+        <dt>{{ _("Last updated") }}</dt><dd>{{ rep.updated_at | nicedate }}</dd>
+      </dl>
+    </aside>
+  </div>
+
+  <section>
+    <h2>{{ _("Photos") }}</h2>
+    {% if images %}
+    <ul class="gallery">
+      {% for item in images %}
+      <li><figure><a href="{{ url_for('public.photo', name=item.source) }}"><img src="{{ url_for('public.photo', name=item.source) }}" loading="lazy" alt="{{ item.caption or rep.name }}"></a>
+        {% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}</figure></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
+  </section>
+  <section>
+    <h2>{{ _("Videos") }}</h2>
+    {% if videos %}
+    <ul class="gallery videos">
+      {% for item in videos %}
+      <li><figure>
+        {% if item.kind == "youtube" %}
+        <iframe src="https://www.youtube-nocookie.com/embed/{{ item.source }}" title="{{ item.caption or rep.name }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        {% else %}<video src="{{ url_for('public.photo', name=item.source) }}" controls preload="metadata"></video>{% endif %}
+        {% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}</figure></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
+  </section>
+  <p class="after">{% if rep.village_id %}<a href="{{ url_for('public.village', item_id=rep.village_id) }}">{{ _("See everyone who represents this village") }}</a>
+    {% else %}<a href="{{ url_for('public.mandal', item_id=rep.mandal_id) }}">{{ _("See everyone who represents this mandal") }}</a>{% endif %}</p>
+</article>
+{% endblock %}

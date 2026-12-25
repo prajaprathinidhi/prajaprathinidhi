@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import seat, tags %}
+{% block title %}{{ village.name }}{% endblock %}
+{% block content %}
+<header class="board place">
+  <h1>{{ village.name }}</h1>
+  <p><a href="{{ url_for('public.mandal', item_id=village.mandal_id) }}">{{ village.mandal }}</a>,
+    <a href="{{ url_for('public.district', item_id=village.district_id) }}">{{ village.district }}</a>
+    {% if village.pincode %}<span>{{ _("PIN code") }} {{ village.pincode }}</span>{% endif %}</p>
+</header>
+<section>
+  <h2>{{ _("Gram panchayat") }}</h2>
+  <div class="seats">{{ seat("sarpanch", seats.sarpanch) }}{{ seat("deputy_sarpanch", seats.deputy_sarpanch) }}</div>
+  {% if wards %}
+  <h3 class="sub">{{ _("Ward members") }}</h3>
+  <ol class="wards">
+    {% for number, rep in wards | dictsort %}
+    <li{% if not rep %} class="vacant"{% endif %}>
+      <span class="ward-no"><span>{{ _("Ward") }}</span> {{ number }}</span>
+      {% if rep %}
+      <a href="{{ url_for('public.representative', item_id=rep.id) }}">{{ rep.name }}</a>
+      {% if rep.phone %}<a class="phone" href="tel:+91{{ rep.phone }}">{{ rep.phone[:5] }} {{ rep.phone[5:] }}</a>{% endif %}
+      {% else %}<span>{{ _("Vacant or not recorded") }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</section>
+<section>
+  <h2>{{ _("Mandal and district level") }}</h2>
+  <div class="seats">{{ seat("mptc", seats.mptc, village.segment or "") }}{{ seat("mpp", seats.mpp, village.mandal) }}{{ seat("zptc", seats.zptc, village.mandal) }}</div>
+</section>
+<p><a class="button" href="{{ url_for('public.new_grievance', village=village.id) }}">{{ _("Report a problem") }}</a></p>
+{% endblock %}

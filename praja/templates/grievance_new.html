@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, errors_list, place_picker %}
+{% block title %}{{ _("Report a problem") }}{% endblock %}
+{% block content %}
+<h1>{{ _("Report a problem") }}</h1>
+<p class="lead">{{ _("This goes to the people who run this website, not to a government office. Your name and number are not shown publicly.") }}</p>
+{{ errors_list(errors) }}
+<form class="stack" method="post" action="{{ url_for('public.new_grievance') }}">
+  {{ csrf() }}
+  {% if place %}
+  <p class="board small">{{ place.name }}, {{ place.mandal }}, {{ place.district }}</p>
+  <input type="hidden" name="village" value="{{ place.id }}">
+  {% else %}{{ place_picker(districts, required=true) }}{% endif %}
+  <label>{{ _("Your name") }}<input name="name" autocomplete="name" required maxlength="100" value="{{ request.form.name }}"></label>
+  <label>{{ _("Mobile number") }}<input name="phone" type="tel" autocomplete="tel-national" required value="{{ request.form.phone }}"></label>
+  <label>{{ _("What is it about?") }}
+    <select name="category" required><option value="">{{ _("Choose one") }}</option>
+      {% for c in CATEGORIES %}<option value="{{ c }}" {% if request.form.category == c %}selected{% endif %}>{{ _(c) }}</option>{% endfor %}
+    </select></label>
+  <label>{{ _("Describe the problem") }} <small>{{ _("Say where it is and since when.") }}</small>
+    <textarea name="description" rows="5" required minlength="10" maxlength="2000">{{ request.form.description }}</textarea></label>
+  <button>{{ _("Send grievance") }}</button>
+</form>
+{% endblock %}

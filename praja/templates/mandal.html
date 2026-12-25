@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "macros.html" import seat %}
+{% block title %}{{ mandal.name }}{% endblock %}
+{% block content %}
+<header class="board place">
+  <h1>{{ mandal.name }}</h1>
+  <p>{{ _("Mandal") }}, <a href="{{ url_for('public.district', item_id=mandal.district_id) }}">{{ mandal.district }}</a></p>
+</header>
+<section>
+  <h2>{{ _("Mandal leaders") }}</h2>
+  <div class="seats">{{ seat("mpp", leaders.mpp) }}{{ seat("zptc", leaders.zptc) }}</div>
+</section>
+{% if segments %}
+<section>
+  <h2>{{ _("MPTC segments") }}</h2>
+  <div class="seats">{% for s in segments %}{{ seat("mptc", members.get(s.id), s.name) }}{% endfor %}</div>
+</section>
+{% endif %}
+<section>
+  <h2>{{ _("Villages") }}</h2>
+  <ul class="chips">
+    {% for v in villages %}
+    <li><a href="{{ url_for('public.village', item_id=v.id) }}">{{ v.name }}</a></li>
+    {% else %}
+    <li>{{ _("No villages recorded yet.") }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

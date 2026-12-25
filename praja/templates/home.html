@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros.html" import place_picker %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>{{ _("Who represents your village?") }}</h1>
+    <p class="lead">{{ _("Pick your village to see its sarpanch, ward members, MPTC, MPP and ZPTC, and how to reach them.") }}</p>
+    <form class="search-line" action="{{ url_for('public.search') }}" role="search">
+      <label for="q">{{ _("Or search by name") }}</label>
+      <div>
+        <input id="q" type="search" name="q" placeholder="{{ _('Person, village or mandal') }}">
+        <button class="quiet">{{ _("Search") }}</button>
+      </div>
+    </form>
+  </div>
+  <form class="board picker" action="{{ url_for('public.find') }}">
+    {{ place_picker(districts) }}
+    <button>{{ _("Show representatives") }}</button>
+  </form>
+</section>
+
+<section>
+  <h2>{{ _("Who does what") }}</h2>
+  <div class="tiers">
+    {% for title, roles in [("Village", ["sarpanch", "deputy_sarpanch", "ward_member"]), ("Mandal", ["mptc", "mpp"]), ("District", ["zptc"])] %}
+    <div class="tier">
+      <h3>{{ _(title) }}</h3>
+      <dl>
+        {% for role in roles %}
+        <dt><a href="{{ url_for('public.search', role=role) }}">{{ _(ROLES[role].label) }}</a></dt>
+        <dd>{{ _(ROLES[role].duty) }}</dd>
+        {% endfor %}
+      </dl>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>{{ _("Browse by district") }}</h2>
+  <ul class="rows">
+    {% for d in districts %}
+    <li><a href="{{ url_for('public.district', item_id=d.id) }}">{{ d.name }}</a>
+      <span>{{ _("Mandals") }}: {{ d.mandals }}, {{ _("Villages") }}: {{ d.villages }}</span></li>
+    {% else %}
+    <li>{{ _("No districts recorded yet.") }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro errors_list(errors) %}
+{% if errors %}
+<div class="message error" role="alert"><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% endmacro %}
+
+{% macro avatar(rep) %}
+{% if rep.photo %}
+<img class="avatar" src="{{ url_for('public.photo', name=rep.photo) }}" alt="">
+{% else %}
+<span class="avatar" aria-hidden="true">{{ rep.name | initials }}</span>
+{% endif %}
+{% endmacro %}
+
+{# The uploaded background, or a drawn scene for the level the person serves at. #}
+{% macro cover(rep) %}
+{% set scene = "district" if rep.role == "zptc" else "mandal" if rep.role in ("mpp", "mptc") else "village" %}
+<img class="cover" src="{% if rep.cover %}{{ url_for('public.photo', name=rep.cover) }}{% else %}{{ url_for('static', filename='cover-' ~ scene ~ '.svg') }}{% endif %}" alt="">
+{% endmacro %}
+
+{% macro tags(rep) %}
+{% if rep.is_sample %}<span class="tag">{{ _("Sample") }}</span>{% endif %}
+{% if rep.term_end and rep.term_end < today() %}<span class="tag warn">{{ _("Term ended") }}</span>{% endif %}
+{% endmacro %}
+
+{# One seat: the person in it, or an explicit vacancy. #}
+{% macro seat(role, rep, note="") %}
+<article class="seat{% if not rep %} vacant{% endif %}">
+  {% if rep %}{{ avatar(rep) }}{% else %}<span class="avatar" aria-hidden="true"></span>{% endif %}
+  <div>
+    <h3>{{ _(ROLES[role].label) }}{% if note %} <small>{{ note }}</small>{% endif %}</h3>
+    {% if rep %}
+    <p class="who"><a href="{{ url_for('public.representative', item_id=rep.id) }}">{{ rep.name }}</a></p>
+    <p class="contact">
+      {% if rep.phone %}<a href="tel:+91{{ rep.phone }}">{{ rep.phone[:5] }} {{ rep.phone[5:] }}</a>{% endif %}
+      {{ tags(rep) }}
+    </p>
+    {% else %}
+    <p class="who">{{ _("Vacant or not recorded") }}</p>
+    {% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{# District > mandal > village selects; app.js fills the lower ones. #}
+{% macro place_picker(districts, required=false) %}
+<label>{{ _("District") }}
+  <select name="district" id="pick-district" {% if required %}required{% endif %}>
+    <option value="">{{ _("Choose a district") }}</option>
+    {% for d in districts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+  </select>
+</label>
+<label>{{ _("Mandal") }}
+  <select name="mandal" id="pick-mandal" data-parent="pick-district" data-url="/api/mandals?district=" {% if required %}required{% endif %}>
+    <option value="">{{ _("Choose a mandal") }}</option>
+  </select>
+</label>
+<label>{{ _("Village") }}
+  <select name="village" data-parent="pick-mandal" data-url="/api/villages?mandal=" {% if required %}required{% endif %}>
+    <option value="">{{ _("Choose a village") }}</option>
+  </select>
+</label>
+{% endmacro %}
+
+{% macro pager(endpoint, page, pages) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="{{ _('Page') }}">
+  {% if page > 1 %}<a href="{{ url_for(endpoint, page=page - 1, **kwargs) }}">{{ _("Previous") }}</a>{% endif %}
+  <span>{{ _("Page") }} {{ page }} / {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for(endpoint, page=page + 1, **kwargs) }}">{{ _("Next") }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="{{ lang() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ _("Who represents your village?") }}{% endblock %} | {{ _("Praja Prathinidhi") }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">{{ _("Skip to content") }}</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('public.home') }}">{{ _("Praja Prathinidhi") }}</a>
+      <nav aria-label="Main">
+        {% block nav %}
+        <a href="{{ url_for('public.search') }}">{{ _("Search") }}</a>
+        <a href="{{ url_for('public.new_grievance') }}">{{ _("Report a problem") }}</a>
+        <a href="{{ url_for('public.track_grievance') }}">{{ _("Check a grievance") }}</a>
+        {% set here = request.full_path if request.method == 'GET' else request.path %}
+        {% if lang() == "en" %}
+        <a class="lang" lang="te" href="{{ url_for('public.language', code='te', next=here) }}">తెలుగు</a>
+        {% else %}
+        <a class="lang" lang="en" href="{{ url_for('public.language', code='en', next=here) }}">English</a>
+        {% endif %}
+        {% endblock %}
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="wrap">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="message {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>{{ _("Praja Prathinidhi") }}</span>
+      <a href="{{ url_for('admin.dashboard') }}">Admin</a>
+    </div>
+  </footer>
+</body>
+</html>
