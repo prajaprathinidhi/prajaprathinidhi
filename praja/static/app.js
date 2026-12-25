@@ -49,6 +49,38 @@ if (role) {
   update();
 }
 
+// Share: phones open their own share sheet; other devices get the menu in the page.
+const share = document.querySelector("details.share");
+if (share) {
+  const { title, url } = share.dataset;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    share.querySelector("summary").addEventListener("click", (event) => {
+      event.preventDefault();
+      navigator.share({ title, text: title, url }).catch((error) => {
+        if (error.name !== "AbortError") share.open = true; // closing the sheet is not a failure
+      });
+    });
+  }
+  const copy = share.querySelector("button");
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      copy.textContent = copy.dataset.copied;
+    } catch {
+      prompt(copy.textContent, url);
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!share.contains(event.target)) share.open = false;
+  });
+  share.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    share.open = false;
+    share.querySelector("summary").focus();
+  });
+}
+
 for (const form of document.querySelectorAll("form[data-confirm]")) {
   form.addEventListener("submit", (event) => {
     if (!confirm(form.dataset.confirm)) event.preventDefault();

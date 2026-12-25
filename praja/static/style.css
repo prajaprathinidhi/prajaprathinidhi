@@ -112,7 +112,7 @@ button.link { min-height: 0; padding: 0; background: none; border: 0; color: var
 .phone { margin-left: auto; font-variant-numeric: tabular-nums; }
 .cover { display: block; width: 100%; height: clamp(10rem, 28vw, 19rem); object-fit: cover; border-radius: 6px; background: #dfe7ec; }
 .identity { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1.5rem; padding: 0 1.5rem; }
-.identity > div { flex: 1 1 18rem; min-width: 0; padding-top: 1rem; }
+.identity > div:not(.actions) { flex: 1 1 18rem; min-width: 0; padding-top: 1rem; }
 .identity .lead { margin: .2rem 0 0; }
 .identity .actions { margin: 0; }
 .identity .avatar { width: 9rem; height: 9rem; margin-top: -4.5rem; font-size: 2.6rem; border: 5px solid var(--ground); position: relative; }
@@ -139,6 +139,13 @@ button.link { min-height: 0; padding: 0; background: none; border: 0; color: var
 .gallery video { background: var(--ink); }
 .gallery figcaption { margin-top: .4rem; color: var(--soft); overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.share { position: relative; }
+.share summary { list-style: none; }
+.share summary::-webkit-details-marker { display: none; }
+.share-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 1; min-width: 12rem; background: var(--paper); border: 1px solid var(--ink); border-radius: 5px; }
+.share-menu a, .share-menu button.link { display: block; width: 100%; padding: .65rem 1rem; text-align: left; color: var(--ink); text-decoration: none; border-radius: 0; }
+.share-menu > * + * { border-top: 1px solid var(--line) !important; }
+.share-menu a:hover, .share-menu button.link:hover { background: #e6eaed; }
 .facts { display: grid; grid-template-columns: minmax(8rem, auto) 1fr; gap: .7rem 2rem; max-width: 44rem; margin: 1.75rem 0; }
 .facts dt { color: var(--soft); }
 .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
@@ -175,7 +182,9 @@ th { font-weight: 600; white-space: nowrap; }
   .tiers { grid-template-columns: 1fr; gap: 1.75rem; }
   .picker { padding: 1.35rem; }
   .identity { padding: 0 .75rem; }
-  .identity > div { flex-basis: 100%; padding-top: 0; }
+  .identity > div:not(.actions) { flex-basis: 100%; padding-top: 0; }
+  .share[open] { flex-basis: 100%; }
+  .share-menu { position: static; margin-top: .5rem; }
   .identity .avatar { width: 6.5rem; height: 6.5rem; margin-top: -3.25rem; font-size: 1.9rem; }
   .profile-body { grid-template-columns: 1fr; gap: 2.5rem; margin-top: 2rem; }
   .facts { grid-template-columns: 1fr; gap: 0; }
