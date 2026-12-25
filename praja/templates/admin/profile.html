@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import csrf, errors_list, tags %}
+{% block title %}Profile of {{ rep.name }}{% endblock %}
+{% block content %}
+<div class="title-row"><h1>{{ rep.name }}</h1>
+  <p class="actions"><a class="button quiet" href="{{ url_for('admin.edit_rep', rep_id=rep.id) }}">Edit details and background</a>
+  <a class="button quiet" href="{{ url_for('public.representative', item_id=rep.id) }}">View public page</a></p></div>
+<p>{{ ROLES[rep.role].label }}, {{ [rep.village or rep.segment, rep.mandal, rep.district] | select | join(", ") }} {{ tags(rep) }}</p>
+{% if rep.is_sample %}<p class="message">This is an invented sample person. Anything you add here is deleted along with the sample data.</p>{% endif %}
+{{ errors_list(errors) }}
+
+<section>
+  <h2>Achievements</h2>
+  {% if achievements %}
+  <ul class="rows">{% for item in achievements %}
+    <li><strong>{{ item.title }}{% if item.year %}, {{ item.year }}{% endif %}</strong>
+      <form method="post" action="{{ url_for('admin.delete_achievement', item_id=item.id) }}" data-confirm="Delete this achievement? This cannot be undone.">{{ csrf() }}<button class="link">Delete</button></form></li>{% endfor %}
+  </ul>{% endif %}
+  <form class="stack" method="post" action="{{ url_for('admin.add_achievement', rep_id=rep.id) }}">
+    {{ csrf() }}
+    <label>Title<input name="title" required minlength="3" maxlength="150" value="{{ form.title }}"></label>
+    <label>Year <small>Optional</small><input name="year" type="number" min="1950" max="{{ today()[:4] }}" value="{{ form.year }}"></label>
+    <label>Details <small>Optional</small><textarea name="description" rows="3" maxlength="1000">{{ form.description }}</textarea></label>
+    <label>Link to a news story or proof <small>Optional</small><input name="link" type="url" maxlength="500" placeholder="https://" value="{{ form.link }}"></label>
+    <button>Add achievement</button>
+  </form>
+</section>
+
+<section>
+  <h2>Photos and videos</h2>
+  {% if media %}
+  <ul class="gallery small">{% for item in media %}
+    <li><figure>
+      {% if item.kind == "image" %}<img src="{{ url_for('public.photo', name=item.source) }}" loading="lazy" alt="{{ item.caption }}">
+      {% elif item.kind == "video" %}<video src="{{ url_for('public.photo', name=item.source) }}" controls preload="metadata"></video>
+      {% else %}<p class="yt"><a href="https://www.youtube.com/watch?v={{ item.source }}" target="_blank" rel="noopener">YouTube video</a></p>{% endif %}
+      <figcaption>{{ item.caption }}
+        <form method="post" action="{{ url_for('admin.delete_media', item_id=item.id) }}" data-confirm="Delete this item? This cannot be undone.">{{ csrf() }}<button class="link">Delete</button></form></figcaption></figure></li>{% endfor %}
+  </ul>{% endif %}
+  <form class="stack" method="post" action="{{ url_for('admin.add_media', rep_id=rep.id) }}" enctype="multipart/form-data">
+    {{ csrf() }}
+    <label>Photos <small>JPG, PNG or WebP. You can pick several.</small><input type="file" name="images" multiple accept="image/jpeg,image/png,image/webp"></label>
+    <label>YouTube link <small>Best for long videos</small><input name="youtube" type="url" placeholder="https://youtu.be/..." value="{{ form.youtube }}"></label>
+    <label>Or a video file <small>MP4 or WebM</small><input type="file" name="video" accept="video/mp4,video/webm"></label>
+    <label>Caption <small>Optional, used for everything in this upload</small><input name="caption" maxlength="200" value="{{ form.caption }}"></label>
+    <p><small>One upload can be up to 100 MB in total. Only add photos and videos you have permission to publish.</small></p>
+    <button>Upload</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block nav %}
+{% if admin %}
+<a href="{{ url_for('admin.dashboard') }}">Overview</a>
+<a href="{{ url_for('admin.reps') }}">Representatives</a>
+<a href="{{ url_for('admin.locations') }}">Locations</a>
+<a href="{{ url_for('admin.grievances') }}">Grievances</a>
+<a href="{{ url_for('admin.import_data') }}">Import</a>
+<form method="post" action="{{ url_for('admin.logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">Sign out</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import csrf, pager, tags %}
+{% block title %}Representatives{% endblock %}
+{% block content %}
+<div class="title-row"><h1>Representatives</h1>
+  <p class="actions"><a class="button" href="{{ url_for('admin.edit_rep') }}">Add representative</a>
+  <a class="button quiet" href="{{ url_for('admin.export') }}">Export CSV</a></p></div>
+<form class="filters" role="search">
+  <label>Person, village or mandal<input type="search" name="q" value="{{ q }}"></label>
+  <label>Position<select name="role"><option value="">All positions</option>
+    {% for key, info in ROLES.items() %}<option value="{{ key }}" {% if key == role %}selected{% endif %}>{{ info.label }}</option>{% endfor %}
+  </select></label>
+  <button>Search</button>
+</form>
+<p class="count">{{ total }} found</p>
+<div class="scroll"><table>
+  <thead><tr><th>Name</th><th>Position</th><th>Place</th><th>Phone</th><th>Actions</th></tr></thead>
+  <tbody>{% for rep in reps %}
+    <tr><td>{{ rep.name }} {{ tags(rep) }}</td>
+      <td>{{ ROLES[rep.role].label }}{% if rep.ward_no %} {{ rep.ward_no }}{% endif %}</td>
+      <td>{{ [rep.village or rep.segment, rep.mandal, rep.district] | select | join(", ") }}</td>
+      <td>{{ rep.phone or "" }}</td>
+      <td class="actions"><a href="{{ url_for('admin.edit_rep', rep_id=rep.id) }}">Edit</a>
+        <a href="{{ url_for('admin.profile', rep_id=rep.id) }}">Achievements and media</a>
+        <form method="post" action="{{ url_for('admin.delete_rep', rep_id=rep.id) }}" data-confirm="Delete {{ rep.name }}? This cannot be undone.">
+          {{ csrf() }}<button class="link">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="5">Nobody matches. Remove a filter, or add a representative.</td></tr>{% endfor %}</tbody>
+</table></div>
+{{ pager("admin.reps", page, pages, q=q, role=role) }}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<section>
+  <h2>Seats recorded</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Position</th><th class="num">Seats</th><th class="num">Filled</th><th class="num">Vacant or missing</th></tr></thead>
+    <tbody>{% for c in coverage %}
+      <tr><td><a href="{{ url_for('admin.reps', role=c.role) }}">{{ ROLES[c.role].label }}</a></td>
+        <td class="num">{{ c.seats }}</td><td class="num">{{ c.filled }}</td><td class="num">{{ c.seats - c.filled }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if expired %}<p class="message error">Records with a finished term: {{ expired }}. Update them after the next election.</p>{% endif %}
+</section>
+<section>
+  <h2>Grievances</h2>
+  <ul class="chips">{% for key, label in STATUSES.items() %}
+    <li><a href="{{ url_for('admin.grievances', status=key) }}">{{ label }}: {{ counts.get(key, 0) }}</a></li>{% endfor %}</ul>
+</section>
+{% if sample_data %}
+<section>
+  <h2>Sample data</h2>
+  <p>Remove the invented people and places before you publish the site. Representatives you added, or saved under Edit, stay. Achievements, photos and videos added to a sample person are deleted with them.</p>
+  <form method="post" action="{{ url_for('admin.delete_sample_data') }}" data-confirm="Delete all sample data? This cannot be undone.">
+    {{ csrf() }}<button class="danger">Delete sample data</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

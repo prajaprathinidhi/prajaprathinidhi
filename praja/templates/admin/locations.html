@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import csrf, errors_list %}
+{% block title %}Locations{% endblock %}
+{% block content %}
+<h1>Locations</h1>
+<p class="lead">Add a place, or enter an existing village again to change its segment, PIN code or number of wards.</p>
+{{ errors_list(errors) }}
+<form class="stack" method="post">
+  {{ csrf() }}
+  {% for name, label in [("district", "District"), ("mandal", "Mandal"), ("village", "Village"), ("segment", "MPTC segment"), ("pincode", "PIN code"), ("ward_count", "Number of wards")] %}
+  <label>{{ label }}<input name="{{ name }}" value="{{ request.form.get(name, '') }}" maxlength="80" {% if name == "district" %}required{% endif %}></label>
+  {% endfor %}
+  <button>Save location</button>
+</form>
+<section><h2>Villages</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Village</th><th>Mandal</th><th>District</th><th>MPTC segment</th><th>PIN code</th><th class="num">Wards</th></tr></thead>
+  <tbody>{% for v in villages %}<tr><td><a href="{{ url_for('public.village', item_id=v.id) }}">{{ v.name }}</a></td><td>{{ v.mandal }}</td><td>{{ v.district }}</td>
+    <td>{{ v.segment or "" }}</td><td>{{ v.pincode or "" }}</td><td class="num">{{ v.ward_count }}</td></tr>
+  {% else %}<tr><td colspan="6">No villages yet. Add one above, or import a CSV file.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

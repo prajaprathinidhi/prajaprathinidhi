@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import csrf, errors_list %}
+{% block title %}Import{% endblock %}
+{% block content %}
+<h1>Import representatives</h1>
+<p class="lead">Upload a CSV file. New districts, mandals and villages are created for you. A row for a filled seat replaces the person in it.</p>
+{% if errors %}<p><strong>Nothing was imported.</strong> Fix these and upload again:</p>{% endif %}
+{{ errors_list(errors[:50]) }}
+<form class="stack" method="post" enctype="multipart/form-data">
+  {{ csrf() }}
+  <label>CSV file<input type="file" name="file" accept=".csv,text/csv" required></label>
+  <button>Import file</button>
+</form>
+<section>
+  <h2>File format</h2>
+  <p><a href="{{ url_for('admin.template') }}">Download an empty template</a> with these columns:</p>
+  <p><code>{{ fields | join(", ") }}</code></p>
+  <ul>
+    <li>Always fill in district, mandal, role and name.</li>
+    <li>Roles: {% for info in ROLES.values() %}{{ info.label }}{{ ", " if not loop.last }}{% endfor %}.</li>
+    <li>Sarpanch, Deputy Sarpanch and Ward Member rows need a village. Ward Member rows also need ward_no.</li>
+    <li>MPTC rows need mptc_segment. Put it on village rows too, so each village shows its MPTC.</li>
+    <li>Write dates as 2026-01-31.</li>
+  </ul>
+</section>
+{% endblock %}

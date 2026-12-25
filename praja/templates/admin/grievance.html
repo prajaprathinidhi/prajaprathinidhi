@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}{{ grievance.ref }}{% endblock %}
+{% block content %}
+<h1 class="ref">{{ grievance.ref }}</h1>
+<dl class="facts">
+  <dt>About</dt><dd>{{ grievance.category }}, {{ grievance.village }}, {{ grievance.mandal }}</dd>
+  <dt>Sent by</dt><dd>{{ grievance.name }}, <a href="tel:+91{{ grievance.phone }}">{{ grievance.phone }}</a></dd>
+  <dt>Sent on</dt><dd>{{ grievance.created_at | nicedate }}</dd>
+  <dt>Problem</dt><dd class="prewrap">{{ grievance.description }}</dd>
+</dl>
+<form class="stack" method="post">
+  {{ csrf() }}
+  <label>Status<select name="status">{% for key, label in STATUSES.items() %}<option value="{{ key }}" {% if grievance.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Reply <small>Anyone with the reference number can read this</small><textarea name="response" rows="4" maxlength="2000">{{ grievance.response }}</textarea></label>
+  <button>Save update</button>
+</form>
+{% endblock %}

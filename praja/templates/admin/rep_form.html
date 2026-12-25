@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import csrf, errors_list %}
+{% set heading = "Edit " ~ rep.name if rep else "Add representative" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{% if rep %}<p><a href="{{ url_for('admin.profile', rep_id=rep.id) }}">Achievements, photos and videos</a></p>{% endif %}
+{{ errors_list(errors) }}
+{% macro field(name, label, type="text") %}
+<label>{{ label }}<input name="{{ name }}" type="{{ type }}" value="{{ values.get(name) or '' }}" {{ kwargs | xmlattr }}></label>
+{% endmacro %}
+<form class="stack" method="post" enctype="multipart/form-data">
+  {{ csrf() }}
+  <label>Position<select name="role" id="role" required><option value="">Choose one</option>
+    {% for key, info in ROLES.items() %}<option value="{{ key }}" data-scope="{{ info.scope }}" {% if values.get("role") == key %}selected{% endif %}>{{ info.label }}</option>{% endfor %}
+  </select></label>
+  <label>District<select name="district_id" id="f-district" required><option value="">Choose a district</option>
+    {% for d in districts %}<option value="{{ d.id }}" {% if values.get("district_id") | string == d.id | string %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+  </select></label>
+  <label>Mandal<select name="mandal_id" id="f-mandal" required data-parent="f-district" data-url="/api/mandals?district=" data-selected="{{ values.get('mandal_id') or '' }}">
+    <option value="">Choose a mandal</option></select></label>
+  <label data-scopes="village ward">Village<select name="village_id" data-parent="f-mandal" data-url="/api/villages?mandal=" data-selected="{{ values.get('village_id') or '' }}">
+    <option value="">Choose a village</option></select></label>
+  <label data-scopes="segment">MPTC segment<select name="segment_id" data-parent="f-mandal" data-url="/api/segments?mandal=" data-selected="{{ values.get('segment_id') or '' }}">
+    <option value="">Choose a segment</option></select></label>
+  <div data-scopes="ward">{{ field("ward_no", "Ward number", "number", min=1, max=21) }}</div>
+  <p><small>Place not listed? <a href="{{ url_for('admin.locations') }}">Add it under Locations</a> first.</small></p>
+  {{ field("name", "Name", required=true, maxlength=100) }}
+  <label>Gender<select name="gender"><option value="">Not stated</option>
+    {% for item in GENDERS %}<option {% if values.get("gender") == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+  {{ field("phone", "Mobile number", "tel") }}
+  {{ field("email", "Email", "email") }}
+  {{ field("party", "Party (leave blank for posts contested without party symbols)", maxlength=80) }}
+  <div class="pair">{{ field("term_start", "Term starts", "date") }}{{ field("term_end", "Term ends", "date") }}</div>
+  <label>Background <small>Early life, family, public work, earlier positions</small><textarea name="bio" rows="7" maxlength="5000">{{ values.get("bio") or "" }}</textarea></label>
+  {{ field("education", "Education", maxlength=150) }}
+  {{ field("occupation", "Occupation", maxlength=150) }}
+  {{ field("office_address", "Office address", maxlength=300) }}
+  {{ field("website", "Website or social media link", "url", maxlength=500, placeholder="https://") }}
+  <label>Photo of the person <small>JPG, PNG or WebP</small><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  {% if rep and rep.photo %}<label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove the current photo</label>{% endif %}
+  <label>Background image <small>A wide picture for the top of the profile. Without one, a drawn scene is shown.</small><input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  {% if rep and rep.cover %}<label class="check"><input type="checkbox" name="remove_cover" value="1"> Remove the current background image</label>{% endif %}
+  {% if not rep %}<p><small>You can add achievements, photos and videos on the next page.</small></p>{% endif %}
+  <button>Save representative</button>
+</form>
+{% endblock %}
