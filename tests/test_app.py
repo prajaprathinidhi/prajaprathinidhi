@@ -292,6 +292,20 @@ class AppTest(unittest.TestCase):
         self.assertEqual(list(uploads.iterdir()), [])
         self.assertEqual(self.one("SELECT COUNT(*) FROM media")[0], 0)
 
+    def test_every_representative_has_a_share_button(self):
+        self.db.execute("UPDATE representatives SET name = 'A & \"B\"', photo = 'p.jpg' WHERE id = 1")
+        self.db.commit()
+        for row in self.db.execute("SELECT id FROM representatives").fetchall():
+            text = self.client.get(f"/representatives/{row[0]}").text
+            self.assertIn('class="share"', text)
+            self.assertIn(f'data-url="http://localhost/representatives/{row[0]}"', text)
+        self.app.config["SESSION_COOKIE_SECURE"] = True  # as on the live server
+        text = self.client.get("/representatives/1").text
+        self.assertIn("https://wa.me/?text=A%20%26%20%22B%22", text)
+        self.assertIn("%0Ahttps%3A//localhost/representatives/1", text)
+        self.assertIn('<meta property="og:image" content="https://localhost/photos/p.jpg">', text)
+        self.assertNotIn('"B"', text)
+
     def test_import_does_not_give_a_new_person_the_old_profile(self):
         self.sign_in()
         row = HEADER + "D1,M1,V1,,Sarpanch,,{},,,,,,\n"
