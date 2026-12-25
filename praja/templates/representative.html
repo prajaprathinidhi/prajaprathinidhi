@@ -1,6 +1,17 @@
 {% extends "base.html" %}
 {% from "macros.html" import avatar, cover, tags %}
 {% block title %}{{ rep.name }}{% endblock %}
+{% set place = [rep.village or rep.segment, rep.mandal, rep.district] | select | join(", ") %}
+{% set headline = rep.name ~ ", " ~ _(ROLES[rep.role].label) %}
+{% block head %}
+  <meta name="description" content="{{ headline }}, {{ place }}">
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="{{ _('Praja Prathinidhi') }}">
+  <meta property="og:title" content="{{ headline }}">
+  <meta property="og:description" content="{{ place }}">
+  <meta property="og:url" content="{{ page_url }}">
+  {% if photo_url %}<meta property="og:image" content="{{ photo_url }}">{% endif %}
+{% endblock %}
 {% block content %}
 <article>
   <header class="profile-head">
@@ -14,10 +25,19 @@
           {% else %}<a href="{{ url_for('public.mandal', item_id=rep.mandal_id) }}">{{ rep.segment or rep.mandal }}</a>{% endif %}
           {{ tags(rep) }}</p>
       </div>
-      <p class="actions">
+      <div class="actions">
         {% if rep.phone %}<a class="button" href="tel:+91{{ rep.phone }}">{{ _("Call") }} {{ rep.phone[:5] }} {{ rep.phone[5:] }}</a>{% endif %}
         {% if rep.email %}<a class="button quiet" href="mailto:{{ rep.email }}">{{ _("Email") }}</a>{% endif %}
-      </p>
+        {% set message = headline ~ ", " ~ place %}
+        <details class="share" data-title="{{ message }}" data-url="{{ page_url }}">
+          <summary class="button quiet">{{ _("Share") }}</summary>
+          <div class="share-menu">
+            <a href="https://wa.me/?text={{ (message ~ '\n' ~ page_url) | urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ page_url | urlencode }}" target="_blank" rel="noopener">Facebook</a>
+            <button type="button" class="link" data-copied="{{ _('Link copied') }}" hidden>{{ _("Copy link") }}</button>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
 
