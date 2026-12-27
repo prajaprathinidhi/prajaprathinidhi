@@ -50,14 +50,15 @@
       <section>
         <h2>{{ _("Achievements") }}</h2>
         {% if achievements %}
-        <ul class="achievements">
+        <ol class="achievements">
           {% for item in achievements %}
-          <li><span class="year">{{ item.year or "" }}</span>
+          <li>
             <div><h3>{{ item.title }} {% if item.is_sample %}<span class="tag">{{ _("Sample") }}</span>{% endif %}</h3>
+              {% if item.year %}<p class="year">{{ item.year }}</p>{% endif %}
               {% if item.description %}<p class="prewrap">{{ item.description }}</p>{% endif %}
               {% if item.link %}<p><a href="{{ item.link }}" target="_blank" rel="noopener nofollow">{{ _("Read more") }}</a></p>{% endif %}</div></li>
           {% endfor %}
-        </ul>
+        </ol>
         {% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
       </section>
     </div>
