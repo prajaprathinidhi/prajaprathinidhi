@@ -123,11 +123,12 @@ button.link { min-height: 0; padding: 0; background: none; border: 0; color: var
 .prose { max-width: 40rem; margin-top: 0; }
 .empty { color: var(--soft); }
 .after { margin-top: 3rem; }
-.achievements { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.achievements li { display: grid; grid-template-columns: 4rem 1fr; gap: .5rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
-.achievements h3 { font-size: 1.15rem; font-weight: 600; }
-.achievements p { margin: .25rem 0 0; }
-.year { font-weight: 600; font-variant-numeric: tabular-nums; }
+.achievements { counter-reset: achievement; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.achievements li { counter-increment: achievement; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 1rem; padding: 1.15rem 0; border-bottom: 1px solid var(--line); }
+.achievements li::before { content: counter(achievement); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.achievements h3 { padding-top: .15rem; font-size: 1.2rem; font-weight: 500; line-height: 1.55; text-wrap: pretty; }
+.achievements p { margin: .25rem 0 0; color: var(--soft); }
+.achievements .year { font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem; }
 .gallery.videos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
 .gallery.small { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
