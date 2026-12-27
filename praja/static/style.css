@@ -17,11 +17,12 @@
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
   background: var(--ground); color: var(--ink);
-  font: 400 1.0625rem/1.55 "Anek Telugu", "Nirmala UI", "Noto Sans Telugu", system-ui, sans-serif;
+  font: 400 1.0625rem/1.55 "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif;
 }
 .wrap { width: 100%; max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
 main { flex: 1; padding-top: 2.5rem !important; padding-bottom: 4rem !important; }
 h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+h1, h2, .brand { font-family: "Baloo Tammudu 2", "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif; }
 h1 { font-size: clamp(1.9rem, 1.4rem + 2.2vw, 2.75rem); font-weight: 700; }
 h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
 h2 small, h3 small { font-size: .95rem; font-weight: 400; color: var(--soft); }
