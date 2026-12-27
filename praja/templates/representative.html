@@ -42,26 +42,10 @@
   </header>
 
   <div class="profile-body">
-    <div>
-      <section>
-        <h2>{{ _("Background") }}</h2>
-        {% if rep.bio %}<p class="prewrap prose">{{ rep.bio }}</p>{% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
-      </section>
-      <section>
-        <h2>{{ _("Achievements") }}</h2>
-        {% if achievements %}
-        <ol class="achievements">
-          {% for item in achievements %}
-          <li>
-            <div><h3>{{ item.title }} {% if item.is_sample %}<span class="tag">{{ _("Sample") }}</span>{% endif %}</h3>
-              {% if item.year %}<p class="year">{{ item.year }}</p>{% endif %}
-              {% if item.description %}<p class="prewrap">{{ item.description }}</p>{% endif %}
-              {% if item.link %}<p><a href="{{ item.link }}" target="_blank" rel="noopener nofollow">{{ _("Read more") }}</a></p>{% endif %}</div></li>
-          {% endfor %}
-        </ol>
-        {% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
-      </section>
-    </div>
+    <section>
+      <h2>{{ _("Background") }}</h2>
+      {% if rep.bio %}<p class="prewrap prose">{{ rep.bio }}</p>{% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
+    </section>
     <aside>
       <h2>{{ _("Details") }}</h2>
       <dl class="facts">
@@ -78,6 +62,20 @@
         <dt>{{ _("Last updated") }}</dt><dd>{{ rep.updated_at | nicedate }}</dd>
       </dl>
     </aside>
+    <section>
+      <h2>{{ _("Achievements") }}</h2>
+      {% if achievements %}
+      <ol class="achievements">
+        {% for item in achievements %}
+        <li>
+          <div><h3>{{ item.title }} {% if item.is_sample %}<span class="tag">{{ _("Sample") }}</span>{% endif %}</h3>
+            {% if item.year %}<p class="year">{{ item.year }}</p>{% endif %}
+            {% if item.description %}<p class="prewrap">{{ item.description }}</p>{% endif %}
+            {% if item.link %}<p><a href="{{ item.link }}" target="_blank" rel="noopener nofollow">{{ _("Read more") }}</a></p>{% endif %}</div></li>
+        {% endfor %}
+      </ol>
+      {% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
+    </section>
   </div>
 
   <section>
