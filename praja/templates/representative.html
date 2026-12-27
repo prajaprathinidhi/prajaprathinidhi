@@ -42,26 +42,24 @@
   </header>
 
   <div class="profile-body">
-    <section>
-      <h2>{{ _("Background") }}</h2>
-      {% if rep.bio %}<p class="prewrap prose">{{ rep.bio }}</p>{% else %}<p class="empty">{{ _("Nothing added here yet.") }}</p>{% endif %}
-    </section>
-    <aside>
-      <h2>{{ _("Details") }}</h2>
-      <dl class="facts">
-        <dt>{{ _("Represents") }}</dt>
-        <dd>{% if rep.village %}{{ rep.village }}, {% elif rep.segment %}{{ rep.segment }} ({{ _("MPTC segment") }}), {% endif %}{{ rep.mandal }}, {{ rep.district }}</dd>
+    <section class="about">
+      {% set role_label = ROLES[rep.role].label %}
+      <h2>{{ _("About the " ~ (role_label if role_label.isupper() else role_label.lower())) }}</h2>
+      {% if rep.bio %}<p class="prewrap">{{ rep.bio }}</p>{% endif %}
+      <dl>
+        <div><dt>{{ _("Village" if rep.village else "MPTC segment" if rep.segment else "Mandal") }}</dt>
+          <dd>{{ [rep.village or rep.segment, rep.mandal, rep.district] | select | join(", ") }}</dd></div>
         {% if rep.term_start or rep.term_end %}
-        <dt>{{ _("Term") }}</dt><dd>{{ rep.term_start | nicedate or "?" }} – {{ rep.term_end | nicedate or "?" }}</dd>
+        <div><dt>{{ _("Term") }}</dt><dd>{{ rep.term_start | nicedate or "?" }} – {{ rep.term_end | nicedate or "?" }}</dd></div>
         {% endif %}
-        {% for label, value in [("Party", rep.party), ("Education", rep.education), ("Occupation", rep.occupation), ("Office address", rep.office_address), ("Email", rep.email)] if value %}
-        <dt>{{ _(label) }}</dt><dd class="prewrap">{{ value }}</dd>
+        {% for label, value in [("Education", rep.education), ("Occupation", rep.occupation), ("Party", rep.party), ("Email", rep.email), ("Office address", rep.office_address)] if value %}
+        <div><dt>{{ _(label) }}</dt><dd class="prewrap">{{ value }}</dd></div>
         {% endfor %}
-        {% if rep.website %}<dt>{{ _("Website") }}</dt><dd><a href="{{ rep.website }}" target="_blank" rel="noopener nofollow">{{ rep.website }}</a></dd>{% endif %}
-        <dt>{{ _("What this position does") }}</dt><dd>{{ _(ROLES[rep.role].duty) }}</dd>
-        <dt>{{ _("Last updated") }}</dt><dd>{{ rep.updated_at | nicedate }}</dd>
+        {% if rep.website %}<div><dt>{{ _("Website") }}</dt><dd><a href="{{ rep.website }}" target="_blank" rel="noopener nofollow">{{ rep.website }}</a></dd></div>{% endif %}
+        <div><dt>{{ _("Last updated") }}</dt><dd>{{ rep.updated_at | nicedate }}</dd></div>
+        <div class="wide"><dt>{{ _("What this position does") }}</dt><dd>{{ _(ROLES[rep.role].duty) }}</dd></div>
       </dl>
-    </aside>
+    </section>
     <section>
       <h2>{{ _("Achievements") }}</h2>
       {% if achievements %}
