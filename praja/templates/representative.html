@@ -56,7 +56,6 @@
         <div><dt>{{ _(label) }}</dt><dd class="prewrap">{{ value }}</dd></div>
         {% endfor %}
         {% if rep.website %}<div><dt>{{ _("Website") }}</dt><dd><a href="{{ rep.website }}" target="_blank" rel="noopener nofollow">{{ rep.website }}</a></dd></div>{% endif %}
-        <div><dt>{{ _("Last updated") }}</dt><dd>{{ rep.updated_at | nicedate }}</dd></div>
         <div class="wide"><dt>{{ _("What this position does") }}</dt><dd>{{ _(ROLES[rep.role].duty) }}</dd></div>
       </dl>
     </section>
